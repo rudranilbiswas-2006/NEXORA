@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA — Stream Original Series &amp; Cinema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- WEBPAGE ENTRY INTRO OVERLAY (Plays once with sound, no skip/mute controls) -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="Nexora Intro">
+    <video id="intro-video-el" class="intro-video-el" src="videos/NEXORA_INTRO.mp4" autoplay playsinline></video>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       VIEW 1: AUTHENTICATION PAGE
+       ========================================================= -->
+  <section id="auth-view" class="auth-view">
+    <div class="auth-backdrop"></div>
+
+    <div class="auth-shell">
+      <div class="auth-brand-header">
+        <div class="brand-wordmark">
+          <span class="brand-dot"></span>
+          <span>NEXORA</span>
+        </div>
+        <span class="project-caption">AI &amp; Cloud-Enabled OTT Streaming</span>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" id="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Log In</button>
+          <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" class="auth-form active" novalidate>
+          <div class="form-header">
+            <h2>Sign in</h2>
+            <p>Pick up right where you left off.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="name@example.com" required autocomplete="email" />
+          </div>
+
+          <div class="field-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" placeholder="Your password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw-btn" data-target="login-password">Show</button>
+            </div>
+          </div>
+
+          <div class="captcha-box" data-captcha-scope="login">
+            <div class="captcha-top">
+              <span class="captcha-label">Verify you&apos;re human</span>
+              <button type="button" class="captcha-refresh-btn" data-refresh-captcha="login">New code</button>
+            </div>
+            <div class="captcha-row">
+              <canvas id="captcha-canvas-login" class="captcha-canvas" width="176" height="52"></canvas>
+              <input type="text" id="captcha-input-login" class="captcha-input" placeholder="Code" maxlength="6" autocomplete="off" required />
+            </div>
+          </div>
+
+          <div class="form-meta-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="login-remember" checked />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="text-link-btn" data-switch-auth="forgot">Forgot password?</button>
+          </div>
+
+          <div id="login-error" class="form-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+
+          <div class="demo-fill-row">
+            <span>Demo credentials</span>
+            <button type="button" id="fill-demo-login" class="btn btn-subtle btn-xs">Use demo account</button>
+          </div>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signup-form" class="auth-form" novalidate>
+          <div class="form-header">
+            <h2>Create account</h2>
+            <p>Includes 1-month free trial eligibility &amp; free titles.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="signup-name">Full Name</label>
+            <input type="text" id="signup-name" placeholder="Ananya Sharma" required />
+          </div>
+
+          <div class="field-group">
+            <label for="signup-email">Email</label>
+            <input type="email" id="signup-email" placeholder="ananya@example.com" required />
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="signup-password">Password</label>
+              <input type="password" id="signup-password" placeholder="8+ characters" minlength="8" required />
+            </div>
+            <div class="field-group">
+              <label for="signup-confirm">Confirm Password</label>
+              <input type="password" id="signup-confirm" placeholder="Confirm password" minlength="8" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Genres you enjoy (for tailored picks)</label>
+            <div id="signup-genre-pills" class="mini-genre-pills"></div>
+          </div>
+
+          <div class="captcha-box" data-captcha-scope="signup">
+            <div class="captcha-top">
+              <span class="captcha-label">Verify you&apos;re human</span>
+              <button type="button" class="captcha-refresh-btn" data-refresh-captcha="signup">New code</button>
+            </div>
+            <div class="captcha-row">
+              <canvas id="captcha-canvas-signup" class="captcha-canvas" width="176" height="52"></canvas>
+              <input type="text" id="captcha-input-signup" class="captcha-input" placeholder="Code" maxlength="6" autocomplete="off" required />
+            </div>
+          </div>
+
+          <div id="signup-error" class="form-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <form id="forgot-form" class="auth-form" novalidate>
+          <div class="form-header">
+            <h2>Forgot password</h2>
+            <p>Verify your email and code below to reset your password.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="forgot-email">Account Email</label>
+            <input type="email" id="forgot-email" placeholder="demo@nexora.ai" required />
+          </div>
+
+          <div class="captcha-box" data-captcha-scope="forgot">
+            <div class="captcha-top">
+              <span class="captcha-label">Verify you&apos;re human</span>
+              <button type="button" class="captcha-refresh-btn" data-refresh-captcha="forgot">New code</button>
+            </div>
+            <div class="captcha-row">
+              <canvas id="captcha-canvas-forgot" class="captcha-canvas" width="176" height="52"></canvas>
+              <input type="text" id="captcha-input-forgot" class="captcha-input" placeholder="Code" maxlength="6" autocomplete="off" required />
+            </div>
+          </div>
+
+          <div id="forgot-step-2" class="forgot-step-2 hidden">
+            <div class="otp-demo-banner" id="otp-demo-banner"></div>
+            <div class="field-group">
+              <label for="forgot-otp">6-Digit Code</label>
+              <input type="text" id="forgot-otp" placeholder="Enter 6-digit code" maxlength="6" />
+            </div>
+            <div class="field-group">
+              <label for="forgot-new-pw">New Password</label>
+              <input type="password" id="forgot-new-pw" placeholder="New password (8+ chars)" minlength="8" />
+            </div>
+          </div>
+
+          <div id="forgot-error" class="form-error" role="alert"></div>
+          <div id="forgot-success" class="form-success" role="status"></div>
+
+          <button type="submit" id="forgot-submit-btn" class="btn btn-primary btn-full">Send Recovery Code</button>
+          <button type="button" class="btn btn-ghost btn-full" style="margin-top:8px;" data-switch-auth="login">Back to Sign In</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 2: WHO'S WATCHING
+       ========================================================= -->
+  <section id="profiles-view" class="profiles-view hidden">
+    <div class="profiles-container">
+      <div class="profiles-header">
+        <div class="brand-wordmark">
+          <span class="brand-dot"></span>
+          <span>NEXORA</span>
+        </div>
+        <button type="button" id="profiles-signout-btn" class="btn btn-subtle btn-sm">Sign out</button>
+      </div>
+
+      <div class="profiles-center">
+        <h2>Who&apos;s watching?</h2>
+        <p class="profiles-subtitle">Switch between adult and child profiles anytime.</p>
+
+        <div id="profiles-grid" class="profiles-grid"></div>
+
+        <div class="profiles-actions">
+          <button type="button" id="open-add-profile-btn" class="btn btn-outline">+ Add Profile</button>
+          <button type="button" id="open-parental-settings-from-hub" class="btn btn-subtle">Parental Controls</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: MAIN STREAMING HOMEPAGE
+       ========================================================= -->
+  <div id="app-view" class="app-view hidden">
+    <header class="navbar" id="navbar">
+      <div class="nav-left">
+        <a href="#top" class="brand-wordmark" id="nav-home-logo">
+          <span class="brand-dot"></span>
+          <span>NEXORA</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <button type="button" class="nav-link active" data-nav-filter="home">Home</button>
+          <button type="button" class="nav-link" data-nav-filter="series">Series</button>
+          <button type="button" class="nav-link" data-nav-filter="movies">Movies</button>
+          <button type="button" class="nav-link" data-nav-filter="free">Free</button>
+          <button type="button" class="nav-link" data-nav-filter="premium">Nexora+</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <div class="search-box">
+          <svg class="search-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="search" id="global-search" placeholder="Search titles, genres..." aria-label="Search catalog" />
+        </div>
+
+        <button type="button" id="nav-offer-btn" class="btn btn-accent-outline btn-sm">1 Month Free</button>
+
+        <div class="profile-menu-wrap">
+          <button type="button" id="active-profile-btn" class="active-profile-btn" aria-expanded="false">
+            <span id="nav-profile-avatar" class="avatar-chip">A</span>
+            <span id="nav-profile-name" class="nav-profile-name">Aarav</span>
+            <span id="nav-kids-pill" class="kids-pill hidden">KIDS</span>
+            <span class="caret">▾</span>
+          </button>
+
+          <div id="profile-dropdown" class="profile-dropdown hidden">
+            <div class="dropdown-header">
+              <div id="dd-account-email" class="dd-email">demo@nexora.ai</div>
+              <div id="dd-plan-badge" class="dd-plan">Free Tier</div>
+            </div>
+            <div id="dd-profile-list" class="dd-profile-list"></div>
+            <div class="dd-divider"></div>
+            <button type="button" class="dd-item" id="dd-switch-hub">Manage Profiles</button>
+            <button type="button" class="dd-item" id="dd-ai-prefs">Taste Preferences</button>
+            <button type="button" class="dd-item" id="dd-playback-settings">Playback Settings</button>
+            <button type="button" class="dd-item" id="dd-parental-btn">Parental Controls</button>
+            <button type="button" class="dd-item" id="dd-subscription-btn">Subscription &amp; Autopay</button>
+            <div class="dd-divider"></div>
+            <button type="button" class="dd-item danger" id="dd-logout-btn">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Kids Mode Strip -->
+    <div id="kids-mode-banner" class="kids-mode-banner hidden">
+      <div class="kids-banner-inner">
+        <span><strong>Kids Profile Active</strong> — <span id="kids-max-rating-label">Max Rating: UA 7+</span> · Nexora+ upgrades locked · Daily limit: <span id="kids-screentime-label">90 min/day</span></span>
+        <button type="button" id="kids-exit-btn" class="btn btn-xs btn-outline">Exit Kids Mode (PIN)</button>
+      </div>
+    </div>
+
+    <main id="top" class="main-content">
+      <!-- HERO SPOTLIGHT -->
+      <section id="hero-section" class="hero-section"></section>
+
+      <!-- FIRST-TIME USER OFFER STRIP -->
+      <section id="offer-banner-section" class="offer-banner-section">
+        <div class="offer-banner" id="offer-banner-card">
+          <div class="offer-left">
+            <span class="offer-tag">New Member Offer</span>
+            <h3>First month free, then ₹199/mo autopay</h3>
+            <p id="offer-banner-desc">
+              Try Nexora+ free for 30 days with full access to every Nexora+ series and film. Cancel anytime before Day 30.
+            </p>
+          </div>
+          <div class="offer-right">
+            <button type="button" id="claim-offer-cta" class="btn btn-primary">Start 1-Month Free Trial</button>
+            <span id="offer-status-note" class="offer-note">₹0 due today</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEARCH / NAV FILTER VIEW -->
+      <section id="filtered-section" class="content-section hidden">
+        <div class="section-header">
+          <div>
+            <h2 id="filtered-title">Results</h2>
+          </div>
+          <button type="button" id="clear-filter-btn" class="btn btn-subtle btn-sm">Back to Home</button>
+        </div>
+        <div id="filtered-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- HOMEPAGE ROWS -->
+      <div id="homepage-sections">
+        <!-- 1. WATCH HISTORY -->
+        <section id="watch-history-section" class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>Continue Watching</h2>
+              <p class="section-subtitle">Resume right where you left off across devices.</p>
+            </div>
+            <span class="section-sub-info" id="watch-history-count"></span>
+          </div>
+          <div id="watch-history-grid" class="history-grid"></div>
+        </section>
+
+        <!-- 2. RECOMMENDED FOR USER PREFERENCES -->
+        <section id="recommended-section" class="content-section">
+          <div class="section-header">
+            <div>
+              <h2 id="recommended-heading">Picked for You</h2>
+              <p class="section-subtitle">Tailored from your preferred genres and watch history.</p>
+            </div>
+            <div class="section-actions">
+              <div id="active-pref-chips" class="pref-chips-inline"></div>
+              <button type="button" id="tune-prefs-btn" class="btn btn-outline btn-sm">Edit Tastes</button>
+            </div>
+          </div>
+          <div id="recommended-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- 3. TRENDING SHOWS -->
+        <section id="trending-section" class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>Trending This Week</h2>
+              <p class="section-subtitle">Most watched series and films on Nexora.</p>
+            </div>
+            <div class="pill-filter-group" id="trending-access-filter">
+              <button type="button" class="pill-btn active" data-access="all">All</button>
+              <button type="button" class="pill-btn" data-access="free">Free</button>
+              <button type="button" class="pill-btn" data-access="paid">Nexora+</button>
+            </div>
+          </div>
+          <div id="trending-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- 4. SERIES -->
+        <section id="series-section" class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>Series</h2>
+              <p class="section-subtitle">Multi-episode dramas, thrillers, and animated shows.</p>
+            </div>
+            <div class="pill-filter-group" id="series-access-filter">
+              <button type="button" class="pill-btn active" data-access="all">All Series</button>
+              <button type="button" class="pill-btn" data-access="free">Free</button>
+              <button type="button" class="pill-btn" data-access="paid">Nexora+</button>
+            </div>
+          </div>
+          <div id="series-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- 5. MOVIES -->
+        <section id="movies-section" class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>Movies</h2>
+              <p class="section-subtitle">Feature-length cinema, documentaries, and family films.</p>
+            </div>
+            <div class="pill-filter-group" id="movies-access-filter">
+              <button type="button" class="pill-btn active" data-access="all">All Movies</button>
+              <button type="button" class="pill-btn" data-access="free">Free</button>
+              <button type="button" class="pill-btn" data-access="paid">Nexora+</button>
+            </div>
+          </div>
+          <div id="movies-grid" class="cards-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div>
+          <div class="brand-wordmark">
+            <span class="brand-dot"></span>
+            <span>NEXORA</span>
+          </div>
+          <p class="footer-desc">AI &amp; Cloud-Enabled Subscription-Based OTT Streaming Platform</p>
+        </div>
+        <div class="footer-meta">
+          <span>Demo Account: demo@nexora.ai</span>
+          <span>·</span>
+          <span>Parental PIN: 1234</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODALS
+       ========================================================= -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <button type="button" class="modal-close" data-close-modal="detail-modal" aria-label="Close">✕</button>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="player-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-player">
+      <div class="player-topbar">
+        <div>
+          <h3 id="player-title">Now Playing</h3>
+          <span id="player-subtitle" class="player-subtitle"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a id="player-drive-link" class="btn btn-subtle btn-xs hidden" href="#" target="_blank" rel="noopener noreferrer">Open Drive ↗</a>
+          <button type="button" class="btn btn-subtle btn-sm" id="close-player-btn">Save &amp; Exit</button>
+        </div>
+      </div>
+
+      <div class="player-stage" id="player-stage">
+        <div class="player-visual-canvas" id="player-visual">
+          <iframe id="player-embed-iframe" class="player-embed-iframe hidden" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <canvas id="player-motion-canvas" class="player-motion-canvas" width="900" height="420"></canvas>
+          <div class="player-overlay-art" id="player-overlay-art"></div>
+          <div class="player-telemetry">
+            <span id="player-quality-badge">Auto (4K HDR)</span>
+            <span id="player-seek-hint" class="player-seek-hint">Double-tap left/right to seek 10s</span>
+          </div>
+
+          <!-- Double-Tap Seek Zones & Animated Arrow Overlays -->
+          <div id="seek-zone-left" class="seek-zone seek-zone-left" title="Double-tap or double-click to rewind">
+            <div id="seek-anim-left" class="seek-anim seek-anim-left">
+              <div class="seek-ripple"></div>
+              <div class="seek-arrows" aria-hidden="true">
+                <span class="seek-chevron">‹</span>
+                <span class="seek-chevron">‹</span>
+                <span class="seek-chevron">‹</span>
+              </div>
+              <span class="seek-anim-text" id="seek-anim-left-label">-10s</span>
+            </div>
+          </div>
+
+          <div id="seek-zone-right" class="seek-zone seek-zone-right" title="Double-tap or double-click to forward">
+            <div id="seek-anim-right" class="seek-anim seek-anim-right">
+              <div class="seek-ripple"></div>
+              <div class="seek-arrows" aria-hidden="true">
+                <span class="seek-chevron">›</span>
+                <span class="seek-chevron">›</span>
+                <span class="seek-chevron">›</span>
+              </div>
+              <span class="seek-anim-text" id="seek-anim-right-label">+10s</span>
+            </div>
+          </div>
+
+          <div class="player-center-status" id="player-center-status">
+            <button type="button" id="player-big-play" class="big-play-btn">▶</button>
+          </div>
+          <div class="player-subtitles-bar hidden" id="player-subtitles-bar">
+            &ldquo;Resuming cloud stream from your last saved timestamp...&rdquo;
+          </div>
+
+          <!-- Player Inline Settings Popover -->
+          <div id="player-settings-popover" class="player-settings-popover hidden">
+            <div class="settings-pop-header">
+              <span>Playback Settings</span>
+              <button type="button" id="close-player-settings-pop" class="btn btn-ghost btn-xs">✕</button>
+            </div>
+            <div class="settings-pop-group">
+              <label>Double-Tap Seek Duration</label>
+              <div class="seek-duration-pills" id="player-seek-pills">
+                <button type="button" class="pill-btn" data-seek-sec="5">5s</button>
+                <button type="button" class="pill-btn active" data-seek-sec="10">10s</button>
+                <button type="button" class="pill-btn" data-seek-sec="15">15s</button>
+                <button type="button" class="pill-btn" data-seek-sec="30">30s</button>
+              </div>
+            </div>
+            <label class="checkbox-label" style="font-size:0.82rem;margin-top:10px;">
+              <input type="checkbox" id="player-doubletap-toggle" checked />
+              <span>Enable double-tap screen to seek</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-controls-bar">
+        <div class="scrubber-row">
+          <span id="player-current-time" class="mono-time">00:00</span>
+          <input type="range" id="player-scrubber" class="player-scrubber" min="0" max="100" value="0" />
+          <span id="player-total-time" class="mono-time">00:00</span>
+        </div>
+
+        <div class="controls-actions">
+          <div class="controls-left">
+            <button type="button" id="player-play-pause" class="btn btn-primary btn-sm">⏸ Pause</button>
+            <button type="button" id="player-rewind" class="btn btn-subtle btn-sm">-10s</button>
+            <button type="button" id="player-forward" class="btn btn-subtle btn-sm">+10s</button>
+            <span id="player-remaining-pill" class="remaining-pill">45m 00s left</span>
+          </div>
+          <div class="controls-right">
+            <label class="player-select-wrap">
+              <span>Quality</span>
+              <select id="player-quality-select">
+                <option value="Auto (4K HDR)">Auto (4K HDR)</option>
+                <option value="4K Ultra HD">4K Ultra HD</option>
+                <option value="1080p HD">1080p HD</option>
+                <option value="720p Saver">720p Saver</option>
+              </select>
+            </label>
+            <button type="button" id="player-cc-btn" class="btn btn-subtle btn-sm">CC Off</button>
+            <button type="button" id="player-settings-btn" class="btn btn-subtle btn-sm">⚙ Settings</button>
+            <button type="button" id="player-fullscreen-btn" class="btn btn-subtle btn-sm">⛶ Fullscreen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subscription-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="subscription-modal" aria-label="Close">✕</button>
+      <div id="subscription-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="parental-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="parental-modal" aria-label="Close">✕</button>
+      <div id="parental-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="prefs-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <button type="button" class="modal-close" data-close-modal="prefs-modal" aria-label="Close">✕</button>
+      <div class="modal-header-block">
+        <h3>Edit your tastes</h3>
+        <p>Select the genres you enjoy to personalize your recommendations.</p>
+      </div>
+      <div id="prefs-genre-grid" class="prefs-genre-grid"></div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-subtle" data-close-modal="prefs-modal">Cancel</button>
+        <button type="button" id="save-prefs-btn" class="btn btn-primary">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xs">
+      <button type="button" class="modal-close" data-close-modal="pin-modal" aria-label="Close">✕</button>
+      <div class="modal-header-block">
+        <h3 id="pin-modal-title">Enter Parental PIN</h3>
+        <p id="pin-modal-desc">Enter your 4-digit PIN to continue. (Demo PIN: <strong>1234</strong>)</p>
+      </div>
+      <form id="pin-form">
+        <input type="password" id="pin-input" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" required />
+        <div id="pin-error" class="form-error"></div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PLAYBACK SETTINGS MODAL (FROM MENU) -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <button type="button" class="modal-close" data-close-modal="settings-modal" aria-label="Close">✕</button>
+      <div class="modal-header-block">
+        <h3>Playback Settings</h3>
+        <p>Customize double-tap screen seek duration and player behavior.</p>
+      </div>
+      <div class="autopay-box" style="margin-top:0;">
+        <div class="field-group">
+          <label>Double-Tap Seek Duration</label>
+          <div class="seek-duration-pills" id="modal-seek-pills">
+            <button type="button" class="pill-btn" data-seek-sec="5">5 secs</button>
+            <button type="button" class="pill-btn active" data-seek-sec="10">10 secs</button>
+            <button type="button" class="pill-btn" data-seek-sec="15">15 secs</button>
+            <button type="button" class="pill-btn" data-seek-sec="30">30 secs</button>
+          </div>
+        </div>
+        <label class="checkbox-label" style="margin-top:10px;">
+          <input type="checkbox" id="modal-doubletap-toggle" checked />
+          <span>Allow double-tap on video screen to seek forward / backward</span>
+        </label>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-primary" data-close-modal="settings-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
